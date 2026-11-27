@@ -38,7 +38,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 检查点
 
-`sharp_2572gikvuh.pt` 约 2.8 GB。首次运行时若没有权重，加载器的下拉框只有 **Download apple/Sharp from Hugging Face** 一项，它会被自动选中并把文件下载到 `ComfyUI/models/apple-sharp/`；也可以手动把文件放到该目录。若 Hugging Face 因代理/TLS 无法访问，加载器会自动回退到 Apple 官方 CDN。模型权重遵循 Apple 的 `apple-amlr` 许可。
+`sharp_2572gikvuh.pt` 约 2.8 GB。加载器只显示权重文件名，不显示下载选项。首次运行时即使没有权重，下拉框也会显示 `sharp_2572gikvuh.pt`，执行节点时自动把文件下载到 `ComfyUI/models/apple-sharp/`；也可以手动把文件放到该目录。若 Hugging Face 因代理/TLS 无法访问，加载器会自动回退到 Apple 官方 CDN。模型权重遵循 Apple 的 `apple-amlr` 许可。
 
 ## 说明
 
@@ -51,6 +51,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 更新记录
 
+- **1.2.3** — 加载器只显示权重文件名；未下载时也显示 `sharp_2572gikvuh.pt`，首次执行时自动下载。
 - **1.2.2** — 首次运行自动下载：HF 不可达时回退到 Apple 官方 CDN。
 - **1.2.1** — `splat` 改用 ComfyUI 原生 `SPLAT` 类型，可直接连接 **Render Splat** 等内置节点。
 - **1.2.0** — `Sharp Save PLY` 增加 `ply` 输出口；splat 导出拆为转换（输出 `splat`）与保存两个节点。

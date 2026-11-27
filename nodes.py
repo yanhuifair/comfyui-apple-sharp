@@ -16,7 +16,6 @@ import torch.nn.functional as F
 
 MODEL_FOLDER = "apple-sharp"
 CHECKPOINT_FILE = "sharp_2572gikvuh.pt"
-DOWNLOAD_OPTION = "Download apple/Sharp from Hugging Face"
 HF_REPO = "apple/Sharp"
 APPLE_CDN_URL = "https://ml-site.cdn-apple.com/models/sharp/sharp_2572gikvuh.pt"
 INTERNAL_RESOLUTION = 1536
@@ -50,7 +49,8 @@ class SharpPly(NamedTuple):
 
 
 def _checkpoints() -> list[str]:
-    return [DOWNLOAD_OPTION, *folder_paths.get_filename_list(MODEL_FOLDER)]
+    names = folder_paths.get_filename_list(MODEL_FOLDER)
+    return names if names else [CHECKPOINT_FILE]
 
 
 def _download_checkpoint() -> str:
@@ -86,12 +86,12 @@ def _download_checkpoint() -> str:
 
 
 def _resolve_checkpoint(checkpoint: str) -> str:
-    if checkpoint == DOWNLOAD_OPTION:
-        return _download_checkpoint()
     for directory in folder_paths.get_folder_paths(MODEL_FOLDER):
         path = os.path.join(directory, checkpoint)
         if os.path.isfile(path):
             return path
+    if checkpoint == CHECKPOINT_FILE:
+        return _download_checkpoint()
     raise ValueError(
         f"Checkpoint {checkpoint!r} was not found in "
         f"{', '.join(folder_paths.get_folder_paths(MODEL_FOLDER))}."

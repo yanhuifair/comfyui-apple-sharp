@@ -38,7 +38,7 @@ This plugin uses `huggingface-hub` for the download option and `certifi` for the
 
 ## Checkpoint
 
-`sharp_2572gikvuh.pt` is about 2.8 GB. On first run, with no checkpoint present, the loader's only option is **Download apple/Sharp from Hugging Face** — it is selected automatically and the file is fetched into `ComfyUI/models/apple-sharp/`. You can also place the file there manually. If Hugging Face is unreachable (proxy or TLS issues), the loader falls back to Apple's official CDN. The checkpoint is governed by Apple's `apple-amlr` model license.
+`sharp_2572gikvuh.pt` is about 2.8 GB. The loader shows checkpoint filenames only — no download action. On first run, with no checkpoint present, the dropdown still shows `sharp_2572gikvuh.pt`, and executing the node fetches the file into `ComfyUI/models/apple-sharp/` automatically. You can also place the file there manually. If Hugging Face is unreachable (proxy or TLS issues), the loader falls back to Apple's official CDN. The checkpoint is governed by Apple's `apple-amlr` model license.
 
 ## Notes
 
@@ -51,6 +51,7 @@ This plugin uses `huggingface-hub` for the download option and `certifi` for the
 
 ## Changelog
 
+- **1.2.3** — The loader lists checkpoint filenames only; `sharp_2572gikvuh.pt` is shown even before download and is fetched on first run.
 - **1.2.2** — First-run auto-download falls back to Apple's CDN when Hugging Face is unreachable.
 - **1.2.1** — `splat` now uses ComfyUI's native `SPLAT` type, so it connects to **Render Splat** and other built-in splat nodes.
 - **1.2.0** — `Sharp Save PLY` now exposes a `ply` output; splat export is split into conversion (`splat` output) and save nodes.
