@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-apple-sharp"
-version = "1.0.2"
+version = "1.0.3"
 description = "ComfyUI nodes for Apple SHARP single-image 3D Gaussian view synthesis."
 requires-python = ">=3.10"
 dependencies = ["huggingface-hub>=0.35"]
