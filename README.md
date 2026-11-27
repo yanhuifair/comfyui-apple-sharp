@@ -34,11 +34,11 @@ python -m pip install -e ml-sharp --no-deps
 python -m pip install timm plyfile scipy huggingface-hub
 ```
 
-This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Manager installs it from `requirements.txt`.
+This plugin uses `huggingface-hub` for the download option and `certifi` for the fallback downloader; ComfyUI-Manager installs both from `requirements.txt`.
 
 ## Checkpoint
 
-`sharp_2572gikvuh.pt` is about 2.8 GB. Select **Download apple/Sharp from Hugging Face** in the loader to fetch it into `ComfyUI/models/apple-sharp/`, or place the file there manually. The checkpoint is governed by Apple's `apple-amlr` model license.
+`sharp_2572gikvuh.pt` is about 2.8 GB. On first run, with no checkpoint present, the loader's only option is **Download apple/Sharp from Hugging Face** — it is selected automatically and the file is fetched into `ComfyUI/models/apple-sharp/`. You can also place the file there manually. If Hugging Face is unreachable (proxy or TLS issues), the loader falls back to Apple's official CDN. The checkpoint is governed by Apple's `apple-amlr` model license.
 
 ## Notes
 
@@ -51,6 +51,7 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 
 ## Changelog
 
+- **1.2.2** — First-run auto-download falls back to Apple's CDN when Hugging Face is unreachable.
 - **1.2.1** — `splat` now uses ComfyUI's native `SPLAT` type, so it connects to **Render Splat** and other built-in splat nodes.
 - **1.2.0** — `Sharp Save PLY` now exposes a `ply` output; splat export is split into conversion (`splat` output) and save nodes.
 - **1.1.0** — Added the **Sharp Gaussians to Splat** node for `.splat` export.

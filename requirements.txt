@@ -1,1 +1,2 @@
 huggingface-hub>=0.35
+certifi

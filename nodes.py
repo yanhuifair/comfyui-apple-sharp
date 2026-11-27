@@ -18,6 +18,7 @@ MODEL_FOLDER = "apple-sharp"
 CHECKPOINT_FILE = "sharp_2572gikvuh.pt"
 DOWNLOAD_OPTION = "Download apple/Sharp from Hugging Face"
 HF_REPO = "apple/Sharp"
+APPLE_CDN_URL = "https://ml-site.cdn-apple.com/models/sharp/sharp_2572gikvuh.pt"
 INTERNAL_RESOLUTION = 1536
 SH_C0 = 0.28209479177387814
 
@@ -53,15 +54,35 @@ def _checkpoints() -> list[str]:
 
 
 def _download_checkpoint() -> str:
-    try:
-        from huggingface_hub import hf_hub_download
-    except ImportError as exc:
-        raise ValueError(
-            "Downloading the SHARP checkpoint needs huggingface-hub: pip install huggingface-hub"
-        ) from exc
     local_dir = folder_paths.get_folder_paths(MODEL_FOLDER)[0]
     os.makedirs(local_dir, exist_ok=True)
-    return hf_hub_download(repo_id=HF_REPO, filename=CHECKPOINT_FILE, local_dir=local_dir)
+    try:
+        from huggingface_hub import hf_hub_download
+        return hf_hub_download(repo_id=HF_REPO, filename=CHECKPOINT_FILE, local_dir=local_dir)
+    except Exception as exc:
+        print(f"[Sharp] Hugging Face download failed ({exc}); trying Apple CDN.")
+
+    import certifi
+    import ssl
+    import urllib.request
+
+    path = os.path.join(local_dir, CHECKPOINT_FILE)
+    part = path + ".part"
+    context = ssl.create_default_context(cafile=certifi.where())
+    with urllib.request.urlopen(APPLE_CDN_URL, context=context) as response, open(part, "wb") as f:
+        total = int(response.headers.get("Content-Length", 0))
+        done = 0
+        while chunk := response.read(1 << 20):
+            f.write(chunk)
+            done += len(chunk)
+            if total:
+                print(f"\r[Sharp] {done / 1e6:.0f} / {total / 1e6:.0f} MB", end="", flush=True)
+    print()
+    if total and done != total:
+        os.remove(part)
+        raise ValueError(f"Incomplete SHARP checkpoint download: {done}/{total} bytes.")
+    os.replace(part, path)
+    return path
 
 
 def _resolve_checkpoint(checkpoint: str) -> str:
