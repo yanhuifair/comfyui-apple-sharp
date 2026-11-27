@@ -1,0 +1,54 @@
+# ComfyUI Apple SHARP
+
+ComfyUI nodes for [Apple SHARP](https://huggingface.co/apple/Sharp) — single-image monocular view synthesis into metric 3D Gaussian splats.
+
+Repository: https://github.com/yanhuifair/comfyui-apple-sharp
+
+The loader and the inference node are deliberately separate so one loaded checkpoint can feed multiple images.
+
+## Nodes
+
+| Node | Inputs | Output | Purpose |
+| --- | --- | --- | --- |
+| **Sharp Model Loader** | `checkpoint`, `device` | `model` (`SHARP_MODEL`) | Loads the checkpoint and builds the predictor on the selected device. |
+| **Sharp Image to Gaussians** | `model`, `image`, `focal_length_mm` | `gaussians` (`SHARP_GAUSSIANS`) | Runs one feedforward pass per image in the batch. |
+| **Sharp Save PLY** | `gaussians`, `filename_prefix` | none | Writes 3DGS `.ply` files into ComfyUI's `output/` directory. |
+
+Typical workflow: `Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY`.
+
+## Installation
+
+Install Apple's reference implementation into the Python environment that runs ComfyUI:
+
+```bash
+git clone https://github.com/apple/ml-sharp.git
+python -m pip install -e ml-sharp
+```
+
+Prediction only needs the `sharp.models` and `sharp.utils.gaussians` modules. If the `gsplat` dependency fails to install on your platform, use the lighter path:
+
+```bash
+python -m pip install -e ml-sharp --no-deps
+python -m pip install timm plyfile scipy huggingface-hub
+```
+
+This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Manager installs it from `requirements.txt`.
+
+## Checkpoint
+
+`sharp_2572gikvuh.pt` is about 2.8 GB. Select **Download apple/Sharp from Hugging Face** in the loader to fetch it into `ComfyUI/models/sharp/`, or place the file there manually. The checkpoint is governed by Apple's `apple-amlr` model license.
+
+## Notes
+
+- `focal_length_mm` is the 35mm-equivalent focal length; SHARP's CLI falls back to 30mm when EXIF has no focal length. ComfyUI images carry no EXIF, so set this manually for best results.
+- `device` accepts `auto`, `mps`, `cuda`, `cpu`. Gaussian prediction works on all four; SHARP's trajectory rendering (`sharp render` / `--render`) is CUDA-only and is not exposed here.
+- A batch input produces one Gaussian object and one PLY per image.
+- PLY files follow the OpenCV convention (x right, y down, z forward), scene centered near `(0, 0, +z)`. Third-party viewers may need a rotation/scale adjustment.
+
+## Changelog
+
+- **1.0.0** — Initial release: separate loader, generation, and PLY save nodes.
+
+## License
+
+This ComfyUI wrapper follows the repository license where applicable. The SHARP model and reference code are Copyright (C) 2025 Apple Inc.; see [ml-sharp/LICENSE](https://github.com/apple/ml-sharp/blob/main/LICENSE) and [LICENSE_MODEL](https://github.com/apple/ml-sharp/blob/main/LICENSE_MODEL).
