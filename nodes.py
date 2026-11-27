@@ -78,17 +78,21 @@ def _mps_available() -> bool:
 
 
 def _resolve_device(device: str) -> torch.device:
-    if device == "auto":
-        if torch.cuda.is_available():
-            return torch.device("cuda")
-        if _mps_available():
-            return torch.device("mps")
+    cuda = torch.cuda.is_available()
+    mps = _mps_available()
+    if device == "cuda" and cuda:
+        return torch.device("cuda")
+    if device == "mps" and mps:
+        return torch.device("mps")
+    if device == "cpu":
         return torch.device("cpu")
-    if device == "cuda" and not torch.cuda.is_available():
-        raise ValueError("CUDA is not available in this PyTorch installation.")
-    if device == "mps" and not _mps_available():
-        raise ValueError("MPS is not available in this PyTorch installation.")
-    return torch.device(device)
+    if device != "auto":
+        print(f"[Sharp] Device {device!r} is unavailable; falling back to an available device.")
+    if cuda:
+        return torch.device("cuda")
+    if mps:
+        return torch.device("mps")
+    return torch.device("cpu")
 
 
 class SharpModelLoader:

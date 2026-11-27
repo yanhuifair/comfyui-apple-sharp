@@ -41,12 +41,13 @@ python -m pip install timm plyfile scipy huggingface-hub
 ## 说明
 
 - `focal_length_mm` 是等效 35mm 焦距；SHARP 官方 CLI 在 EXIF 缺失时默认 30mm。ComfyUI 的图像不携带 EXIF，建议手动填写。
-- `device` 支持 `auto`、`mps`、`cuda`、`cpu`。高斯预测四种设备都可用；SHARP 的轨迹渲染（`sharp render` / `--render`）仅支持 CUDA，本插件未暴露该功能。
+- `device` 支持 `auto`、`mps`、`cuda`、`cpu`。高斯预测在 CUDA、MPS、CPU 上均可用；SHARP 的轨迹渲染（`sharp render` / `--render`）仅支持 CUDA，本插件未暴露该功能。若工作流在 CUDA 机器上保存了 `cuda`，拿到 MPS 机器上打开（或反过来），加载器会自动回退到当前可用的最佳设备并打印提示，而不是直接报错。
 - 输入为批次时，每张图像生成一个高斯对象和一个 PLY 文件。
 - PLY 使用 OpenCV 坐标约定（x 向右、y 向下、z 向前），场景中心约在 `(0, 0, +z)`；第三方查看器可能需要旋转或缩放。
 
 ## 更新记录
 
+- **1.0.1** — 跨设备兼容：工作流在 CUDA/MPS 之间迁移时自动回退到可用设备。
 - **1.0.0** — 初始版本：独立的加载器、生成节点与 PLY 保存节点。
 
 ## 许可

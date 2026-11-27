@@ -41,12 +41,13 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 ## Notes
 
 - `focal_length_mm` is the 35mm-equivalent focal length; SHARP's CLI falls back to 30mm when EXIF has no focal length. ComfyUI images carry no EXIF, so set this manually for best results.
-- `device` accepts `auto`, `mps`, `cuda`, `cpu`. Gaussian prediction works on all four; SHARP's trajectory rendering (`sharp render` / `--render`) is CUDA-only and is not exposed here.
+- `device` accepts `auto`, `mps`, `cuda`, `cpu`. Gaussian prediction works on CUDA, MPS and CPU; SHARP's trajectory rendering (`sharp render` / `--render`) is CUDA-only and is not exposed here. If a workflow was saved on a CUDA machine and asks for `cuda` on an MPS machine (or vice versa), the loader falls back to the best available device and prints a notice instead of failing.
 - A batch input produces one Gaussian object and one PLY per image.
 - PLY files follow the OpenCV convention (x right, y down, z forward), scene centered near `(0, 0, +z)`. Third-party viewers may need a rotation/scale adjustment.
 
 ## Changelog
 
+- **1.0.1** — Fall back to an available device when a saved workflow requests CUDA on MPS, or MPS on CUDA.
 - **1.0.0** — Initial release: separate loader, generation, and PLY save nodes.
 
 ## License
