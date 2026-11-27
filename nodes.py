@@ -19,6 +19,7 @@ CHECKPOINT_FILE = "sharp_2572gikvuh.pt"
 DOWNLOAD_OPTION = "Download apple/Sharp from Hugging Face"
 HF_REPO = "apple/Sharp"
 INTERNAL_RESOLUTION = 1536
+SH_C0 = 0.28209479177387814
 
 _sharp_dir = os.path.join(folder_paths.models_dir, MODEL_FOLDER)
 if MODEL_FOLDER not in folder_paths.folder_names_and_paths:
@@ -41,10 +42,6 @@ class SharpGaussians(NamedTuple):
     focal_px: float
     height: int
     width: int
-
-
-class SharpSplat(NamedTuple):
-    data: bytes
 
 
 class SharpPly(NamedTuple):
@@ -237,23 +234,56 @@ class SharpSavePly:
         return (paths,)
 
 
-def _to_splat(gaussians) -> bytes:
-    """Serialize Gaussians3D to the 32-byte-per-splat format used by web viewers."""
+def _native_splat(gaussians: list[SharpGaussians]):
+    """ComfyUI's native SPLAT: (B, N, ...) tensors, DC spherical harmonics, world space."""
+    from comfy_api.latest import Types
+
+    positions, scales, rotations, opacities, sh = [], [], [], [], []
+    for item in gaussians:
+        data = item.data.to("cpu")
+        pos = data.mean_vectors.float().reshape(1, -1, 3)
+        sc = data.singular_values.float().reshape(1, -1, 3)
+        rot = data.quaternions.float().reshape(1, -1, 4)
+        rot = rot / rot.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+        op = data.opacities.float().reshape(1, -1, 1).clamp(0, 1)
+        color = data.colors.float().reshape(1, -1, 3).clamp(0, 1)
+        dc = (color - 0.5) / SH_C0
+        positions.append(pos)
+        scales.append(sc)
+        rotations.append(rot)
+        opacities.append(op)
+        sh.append(dc[:, :, None, :])
+    return Types.SPLAT(
+        torch.cat(positions), torch.cat(scales), torch.cat(rotations),
+        torch.cat(opacities), torch.cat(sh),
+    )
+
+
+def _splat_len(splat, index: int) -> int:
+    if splat.counts is not None:
+        return int(splat.counts[index].item())
+    return splat.positions.shape[1]
+
+
+def _splat_bytes(splat, index: int) -> bytes:
+    """Serialize one item of a native SPLAT to the 32-byte web-viewer format."""
     import numpy as np
     from sharp.utils import color_space as cs
 
-    means = gaussians.mean_vectors.flatten(0, 1).detach().cpu().float().numpy()
-    scales = gaussians.singular_values.flatten(0, 1).detach().cpu().float().numpy()
-    quats = gaussians.quaternions.flatten(0, 1).detach().cpu().float().numpy()
-    colors = cs.linearRGB2sRGB(gaussians.colors.flatten(0, 1)).detach().cpu().clamp(0, 1).float().numpy()
-    opacities = gaussians.opacities.reshape(-1).detach().cpu().clamp(0, 1).float().numpy()[:, None]
+    end = _splat_len(splat, index)
+    means = splat.positions[index, :end].detach().cpu().float().numpy()
+    scales = splat.scales[index, :end].detach().cpu().float().numpy()
+    quats = splat.rotations[index, :end].detach().cpu().float().numpy()
+    opacities = splat.opacities[index, :end].detach().cpu().float().numpy().reshape(-1).clip(0, 1)
+    dc = splat.sh[index, :end, 0].detach().cpu().float().numpy()
+    linear = np.clip(0.5 + SH_C0 * dc, 0, 1)
+    colors = cs.linearRGB2sRGB(torch.from_numpy(linear)).numpy()
 
     # antimatter15's converter draws largest/least transparent splats first.
-    importance = scales.prod(axis=1) / np.clip(opacities[:, 0], 1e-6, None)
+    importance = scales.prod(axis=1) / np.clip(opacities, 1e-6, None)
     order = np.argsort(-importance)
 
-    rgba = np.concatenate([colors, opacities], axis=1)
-    rgba_u8 = np.clip(rgba * 255.0, 0, 255).astype(np.uint8)
+    rgba_u8 = np.clip(np.concatenate([colors, opacities[:, None]], axis=1) * 255.0, 0, 255).astype(np.uint8)
     norms = np.maximum(np.linalg.norm(quats, axis=1, keepdims=True), 1e-8)
     rot_u8 = np.clip(quats / norms * 128.0 + 128.0, 0, 255).astype(np.uint8)
 
@@ -278,13 +308,13 @@ class SharpGaussiansToSplat:
     def INPUT_TYPES(cls):
         return {"required": {"gaussians": ("SHARP_GAUSSIANS",)}}
 
-    RETURN_TYPES = ("SHARP_SPLAT",)
+    RETURN_TYPES = ("SPLAT",)
     RETURN_NAMES = ("splat",)
     FUNCTION = "convert"
     CATEGORY = "Sharp"
 
     def convert(self, gaussians: list[SharpGaussians]):
-        return ([SharpSplat(_to_splat(item.data.to("cpu"))) for item in gaussians],)
+        return (_native_splat(gaussians),)
 
 
 class SharpSaveSplat:
@@ -292,7 +322,7 @@ class SharpSaveSplat:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "splat": ("SHARP_SPLAT",),
+                "splat": ("SPLAT",),
                 "filename_prefix": ("STRING", {"default": "Sharp_"}),
             }
         }
@@ -302,13 +332,13 @@ class SharpSaveSplat:
     FUNCTION = "save"
     CATEGORY = "Sharp"
 
-    def save(self, splat: list[SharpSplat], filename_prefix: str):
+    def save(self, splat, filename_prefix: str):
         folder, filename, _, _, _ = folder_paths.get_save_image_path(
             filename_prefix, folder_paths.get_output_directory()
         )
-        for index, item in enumerate(splat):
+        for index in range(splat.positions.shape[0]):
             path = Path(folder) / f"{filename}_{index:04d}.splat"
-            path.write_bytes(item.data)
+            path.write_bytes(_splat_bytes(splat, index))
         return ()
 
 
