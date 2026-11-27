@@ -226,16 +226,79 @@ class SharpSavePly:
         return ()
 
 
+def _to_splat(gaussians) -> bytes:
+    """Serialize Gaussians3D to the 32-byte-per-splat format used by web viewers."""
+    import numpy as np
+    from sharp.utils import color_space as cs
+
+    means = gaussians.mean_vectors.flatten(0, 1).detach().cpu().float().numpy()
+    scales = gaussians.singular_values.flatten(0, 1).detach().cpu().float().numpy()
+    quats = gaussians.quaternions.flatten(0, 1).detach().cpu().float().numpy()
+    colors = cs.linearRGB2sRGB(gaussians.colors.flatten(0, 1)).detach().cpu().clamp(0, 1).float().numpy()
+    opacities = gaussians.opacities.reshape(-1).detach().cpu().clamp(0, 1).float().numpy()[:, None]
+
+    # antimatter15's converter draws largest/least transparent splats first.
+    importance = scales.prod(axis=1) / np.clip(opacities[:, 0], 1e-6, None)
+    order = np.argsort(-importance)
+
+    rgba = np.concatenate([colors, opacities], axis=1)
+    rgba_u8 = np.clip(rgba * 255.0, 0, 255).astype(np.uint8)
+    norms = np.maximum(np.linalg.norm(quats, axis=1, keepdims=True), 1e-8)
+    rot_u8 = np.clip(quats / norms * 128.0 + 128.0, 0, 255).astype(np.uint8)
+
+    dtype = np.dtype(
+        [
+            ("mean", "<f4", (3,)),
+            ("scale", "<f4", (3,)),
+            ("rgba", "u1", (4,)),
+            ("rot", "u1", (4,)),
+        ]
+    )
+    records = np.empty(len(order), dtype=dtype)
+    records["mean"] = means[order]
+    records["scale"] = scales[order]
+    records["rgba"] = rgba_u8[order]
+    records["rot"] = rot_u8[order]
+    return records.tobytes()
+
+
+class SharpGaussiansToSplat:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "gaussians": ("SHARP_GAUSSIANS",),
+                "filename_prefix": ("STRING", {"default": "Sharp_"}),
+            }
+        }
+
+    RETURN_TYPES = ()
+    OUTPUT_NODE = True
+    FUNCTION = "save"
+    CATEGORY = "Sharp"
+
+    def save(self, gaussians: list[SharpGaussians], filename_prefix: str):
+        folder, filename, _, _, _ = folder_paths.get_save_image_path(
+            filename_prefix, folder_paths.get_output_directory()
+        )
+        for index, item in enumerate(gaussians):
+            path = Path(folder) / f"{filename}_{index:04d}.splat"
+            path.write_bytes(_to_splat(item.data.to("cpu")))
+        return ()
+
+
 NODE_CLASS_MAPPINGS = {
     "SharpModelLoader": SharpModelLoader,
     "SharpImageToGaussians": SharpImageToGaussians,
     "SharpSavePly": SharpSavePly,
+    "SharpGaussiansToSplat": SharpGaussiansToSplat,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "SharpModelLoader": "Sharp Model Loader",
     "SharpImageToGaussians": "Sharp Image to Gaussians",
     "SharpSavePly": "Sharp Save PLY",
+    "SharpGaussiansToSplat": "Sharp Gaussians to Splat",
 }
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

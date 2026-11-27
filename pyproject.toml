@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-apple-sharp"
-version = "1.0.4"
+version = "1.1.0"
 description = "ComfyUI nodes for Apple SHARP single-image 3D Gaussian view synthesis."
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

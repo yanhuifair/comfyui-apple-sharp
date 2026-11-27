@@ -13,8 +13,9 @@
 | **Sharp Model Loader** | `checkpoint`、`device` | `model`（`SHARP_MODEL`） | 加载检查点，并在指定设备上构建预测器。 |
 | **Sharp Image to Gaussians** | `model`、`image`、`focal_length_mm` | `gaussians`（`SHARP_GAUSSIANS`） | 对批次中每张图像执行一次前向推理。 |
 | **Sharp Save PLY** | `gaussians`、`filename_prefix` | 无 | 将 3DGS 写成 `.ply` 文件，保存到 ComfyUI 的 `output/` 目录。 |
+| **Sharp Gaussians to Splat** | `gaussians`、`filename_prefix` | 无 | 将结果写成网页查看器用的 `.splat` 文件，保存到 ComfyUI 的 `output/` 目录。 |
 
-典型工作流：`Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY`。
+典型工作流：`Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY`（或 **Sharp Gaussians to Splat**）。
 
 ## 安装
 
@@ -42,11 +43,13 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 - `focal_length_mm` 是等效 35mm 焦距；SHARP 官方 CLI 在 EXIF 缺失时默认 30mm。ComfyUI 的图像不携带 EXIF，建议手动填写。
 - `device` 支持 `auto`、`mps`、`cuda`、`cpu`。高斯预测在 CUDA、MPS、CPU 上均可用；SHARP 的轨迹渲染（`sharp render` / `--render`）仅支持 CUDA，本插件未暴露该功能。若工作流在 CUDA 机器上保存了 `cuda`，拿到 MPS 机器上打开（或反过来），加载器会自动回退到当前可用的最佳设备并打印提示，而不是直接报错。
-- 输入为批次时，每张图像生成一个高斯对象和一个 PLY 文件。
+- 输入为批次时，每张图像生成一个高斯对象，每个已连接的保存节点各输出一个文件。
 - PLY 使用 OpenCV 坐标约定（x 向右、y 向下、z 向前），场景中心约在 `(0, 0, +z)`；第三方查看器可能需要旋转或缩放。
+- `.splat` 采用网页查看器的 32 字节/高斯格式（float32 xyz + float32 尺度 + uint8 RGBA + uint8 四元数），颜色转为 sRGB，并按尺寸/不透明度排序，与 antimatter15 的转换脚本一致。
 
 ## 更新记录
 
+- **1.1.0** — 新增 **Sharp Gaussians to Splat** 节点，支持 `.splat` 导出。
 - **1.0.4** — ComfyUI 封装采用 MIT 许可。
 - **1.0.3** — README 底部添加微信赞赏码。
 - **1.0.2** — 模型检查点目录改为 `ComfyUI/models/apple-sharp/`。
