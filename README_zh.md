@@ -36,7 +36,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 检查点
 
-`sharp_2572gikvuh.pt` 约 2.8 GB。在加载器中选择 **Download apple/Sharp from Hugging Face** 会下载到 `ComfyUI/models/sharp/`；也可以手动把文件放到该目录。模型权重遵循 Apple 的 `apple-amlr` 许可。
+`sharp_2572gikvuh.pt` 约 2.8 GB。在加载器中选择 **Download apple/Sharp from Hugging Face** 会下载到 `ComfyUI/models/apple-sharp/`；也可以手动把文件放到该目录。模型权重遵循 Apple 的 `apple-amlr` 许可。
 
 ## 说明
 
@@ -47,6 +47,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 更新记录
 
+- **1.0.2** — 模型检查点目录改为 `ComfyUI/models/apple-sharp/`。
 - **1.0.1** — 跨设备兼容：工作流在 CUDA/MPS 之间迁移时自动回退到可用设备。
 - **1.0.0** — 初始版本：独立的加载器、生成节点与 PLY 保存节点。
 

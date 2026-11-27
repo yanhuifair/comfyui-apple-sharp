@@ -36,7 +36,7 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 
 ## Checkpoint
 
-`sharp_2572gikvuh.pt` is about 2.8 GB. Select **Download apple/Sharp from Hugging Face** in the loader to fetch it into `ComfyUI/models/sharp/`, or place the file there manually. The checkpoint is governed by Apple's `apple-amlr` model license.
+`sharp_2572gikvuh.pt` is about 2.8 GB. Select **Download apple/Sharp from Hugging Face** in the loader to fetch it into `ComfyUI/models/apple-sharp/`, or place the file there manually. The checkpoint is governed by Apple's `apple-amlr` model license.
 
 ## Notes
 
@@ -47,6 +47,7 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 
 ## Changelog
 
+- **1.0.2** — Model checkpoint directory changed to `ComfyUI/models/apple-sharp/`.
 - **1.0.1** — Fall back to an available device when a saved workflow requests CUDA on MPS, or MPS on CUDA.
 - **1.0.0** — Initial release: separate loader, generation, and PLY save nodes.
 

@@ -14,7 +14,7 @@ import folder_paths
 import torch
 import torch.nn.functional as F
 
-MODEL_FOLDER = "sharp"
+MODEL_FOLDER = "apple-sharp"
 CHECKPOINT_FILE = "sharp_2572gikvuh.pt"
 DOWNLOAD_OPTION = "Download apple/Sharp from Hugging Face"
 HF_REPO = "apple/Sharp"
