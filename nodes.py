@@ -43,6 +43,14 @@ class SharpGaussians(NamedTuple):
     width: int
 
 
+class SharpSplat(NamedTuple):
+    data: bytes
+
+
+class SharpPly(NamedTuple):
+    path: Path
+
+
 def _checkpoints() -> list[str]:
     return [DOWNLOAD_OPTION, *folder_paths.get_filename_list(MODEL_FOLDER)]
 
@@ -209,7 +217,8 @@ class SharpSavePly:
             }
         }
 
-    RETURN_TYPES = ()
+    RETURN_TYPES = ("SHARP_PLY",)
+    RETURN_NAMES = ("ply",)
     OUTPUT_NODE = True
     FUNCTION = "save"
     CATEGORY = "Sharp"
@@ -220,10 +229,12 @@ class SharpSavePly:
         folder, filename, _, _, _ = folder_paths.get_save_image_path(
             filename_prefix, folder_paths.get_output_directory()
         )
+        paths = []
         for index, item in enumerate(gaussians):
             path = Path(folder) / f"{filename}_{index:04d}.ply"
             save_ply(item.data.to("cpu"), item.focal_px, (item.width, item.height), path)
-        return ()
+            paths.append(SharpPly(path))
+        return (paths,)
 
 
 def _to_splat(gaussians) -> bytes:
@@ -265,9 +276,23 @@ def _to_splat(gaussians) -> bytes:
 class SharpGaussiansToSplat:
     @classmethod
     def INPUT_TYPES(cls):
+        return {"required": {"gaussians": ("SHARP_GAUSSIANS",)}}
+
+    RETURN_TYPES = ("SHARP_SPLAT",)
+    RETURN_NAMES = ("splat",)
+    FUNCTION = "convert"
+    CATEGORY = "Sharp"
+
+    def convert(self, gaussians: list[SharpGaussians]):
+        return ([SharpSplat(_to_splat(item.data.to("cpu"))) for item in gaussians],)
+
+
+class SharpSaveSplat:
+    @classmethod
+    def INPUT_TYPES(cls):
         return {
             "required": {
-                "gaussians": ("SHARP_GAUSSIANS",),
+                "splat": ("SHARP_SPLAT",),
                 "filename_prefix": ("STRING", {"default": "Sharp_"}),
             }
         }
@@ -277,13 +302,13 @@ class SharpGaussiansToSplat:
     FUNCTION = "save"
     CATEGORY = "Sharp"
 
-    def save(self, gaussians: list[SharpGaussians], filename_prefix: str):
+    def save(self, splat: list[SharpSplat], filename_prefix: str):
         folder, filename, _, _, _ = folder_paths.get_save_image_path(
             filename_prefix, folder_paths.get_output_directory()
         )
-        for index, item in enumerate(gaussians):
+        for index, item in enumerate(splat):
             path = Path(folder) / f"{filename}_{index:04d}.splat"
-            path.write_bytes(_to_splat(item.data.to("cpu")))
+            path.write_bytes(item.data)
         return ()
 
 
@@ -292,6 +317,7 @@ NODE_CLASS_MAPPINGS = {
     "SharpImageToGaussians": SharpImageToGaussians,
     "SharpSavePly": SharpSavePly,
     "SharpGaussiansToSplat": SharpGaussiansToSplat,
+    "SharpSaveSplat": SharpSaveSplat,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -299,6 +325,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "SharpImageToGaussians": "Sharp Image to Gaussians",
     "SharpSavePly": "Sharp Save PLY",
     "SharpGaussiansToSplat": "Sharp Gaussians to Splat",
+    "SharpSaveSplat": "Sharp Save Splat",
 }
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

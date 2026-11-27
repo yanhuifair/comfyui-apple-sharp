@@ -12,10 +12,11 @@
 | --- | --- | --- | --- |
 | **Sharp Model Loader** | `checkpoint`、`device` | `model`（`SHARP_MODEL`） | 加载检查点，并在指定设备上构建预测器。 |
 | **Sharp Image to Gaussians** | `model`、`image`、`focal_length_mm` | `gaussians`（`SHARP_GAUSSIANS`） | 对批次中每张图像执行一次前向推理。 |
-| **Sharp Save PLY** | `gaussians`、`filename_prefix` | 无 | 将 3DGS 写成 `.ply` 文件，保存到 ComfyUI 的 `output/` 目录。 |
-| **Sharp Gaussians to Splat** | `gaussians`、`filename_prefix` | 无 | 将结果写成网页查看器用的 `.splat` 文件，保存到 ComfyUI 的 `output/` 目录。 |
+| **Sharp Save PLY** | `gaussians`、`filename_prefix` | `ply`（`SHARP_PLY`） | 写出 3DGS `.ply` 文件，并输出文件路径。 |
+| **Sharp Gaussians to Splat** | `gaussians` | `splat`（`SHARP_SPLAT`） | 将高斯数据转换为网页查看器用的 splat 数据。 |
+| **Sharp Save Splat** | `splat`、`filename_prefix` | 无 | 将 splat 数据写成 `.splat` 文件，保存到 ComfyUI 的 `output/` 目录。 |
 
-典型工作流：`Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY`（或 **Sharp Gaussians to Splat**）。
+典型工作流：`Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY`，或 `→ Sharp Gaussians to Splat → Sharp Save Splat`。
 
 ## 安装
 
@@ -49,6 +50,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 更新记录
 
+- **1.2.0** — `Sharp Save PLY` 增加 `ply` 输出口；splat 导出拆为转换（输出 `splat`）与保存两个节点。
 - **1.1.0** — 新增 **Sharp Gaussians to Splat** 节点，支持 `.splat` 导出。
 - **1.0.4** — ComfyUI 封装采用 MIT 许可。
 - **1.0.3** — README 底部添加微信赞赏码。

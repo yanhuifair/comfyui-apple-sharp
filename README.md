@@ -12,10 +12,11 @@ The loader and the inference node are deliberately separate so one loaded checkp
 | --- | --- | --- | --- |
 | **Sharp Model Loader** | `checkpoint`, `device` | `model` (`SHARP_MODEL`) | Loads the checkpoint and builds the predictor on the selected device. |
 | **Sharp Image to Gaussians** | `model`, `image`, `focal_length_mm` | `gaussians` (`SHARP_GAUSSIANS`) | Runs one feedforward pass per image in the batch. |
-| **Sharp Save PLY** | `gaussians`, `filename_prefix` | none | Writes 3DGS `.ply` files into ComfyUI's `output/` directory. |
-| **Sharp Gaussians to Splat** | `gaussians`, `filename_prefix` | none | Writes `.splat` files for web viewers into ComfyUI's `output/` directory. |
+| **Sharp Save PLY** | `gaussians`, `filename_prefix` | `ply` (`SHARP_PLY`) | Writes 3DGS `.ply` files and outputs their paths. |
+| **Sharp Gaussians to Splat** | `gaussians` | `splat` (`SHARP_SPLAT`) | Converts Gaussians to web-viewer splat data. |
+| **Sharp Save Splat** | `splat`, `filename_prefix` | none | Writes `.splat` files into ComfyUI's `output/` directory. |
 
-Typical workflow: `Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY` (or **Sharp Gaussians to Splat**).
+Typical workflow: `Load Image → Sharp Model Loader → Sharp Image to Gaussians → Sharp Save PLY` or `→ Sharp Gaussians to Splat → Sharp Save Splat`.
 
 ## Installation
 
@@ -49,6 +50,7 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 
 ## Changelog
 
+- **1.2.0** — `Sharp Save PLY` now exposes a `ply` output; splat export is split into conversion (`splat` output) and save nodes.
 - **1.1.0** — Added the **Sharp Gaussians to Splat** node for `.splat` export.
 - **1.0.4** — Released the ComfyUI wrapper under the MIT License.
 - **1.0.3** — Added WeChat tip QR code to the README.
