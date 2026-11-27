@@ -47,6 +47,7 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 
 ## Changelog
 
+- **1.0.4** — Released the ComfyUI wrapper under the MIT License.
 - **1.0.3** — Added WeChat tip QR code to the README.
 - **1.0.2** — Model checkpoint directory changed to `ComfyUI/models/apple-sharp/`.
 - **1.0.1** — Fall back to an available device when a saved workflow requests CUDA on MPS, or MPS on CUDA.
@@ -54,7 +55,7 @@ This plugin itself needs `huggingface-hub` for the download option; ComfyUI-Mana
 
 ## License
 
-This ComfyUI wrapper follows the repository license where applicable. The SHARP model and reference code are Copyright (C) 2025 Apple Inc.; see [ml-sharp/LICENSE](https://github.com/apple/ml-sharp/blob/main/LICENSE) and [LICENSE_MODEL](https://github.com/apple/ml-sharp/blob/main/LICENSE_MODEL).
+This ComfyUI wrapper is released under the [MIT License](LICENSE). The SHARP model and reference code are Copyright (C) 2025 Apple Inc. and remain under their own licenses; see [ml-sharp/LICENSE](https://github.com/apple/ml-sharp/blob/main/LICENSE) and [LICENSE_MODEL](https://github.com/apple/ml-sharp/blob/main/LICENSE_MODEL).
 
 ## Support
 

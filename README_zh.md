@@ -47,6 +47,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 更新记录
 
+- **1.0.4** — ComfyUI 封装采用 MIT 许可。
 - **1.0.3** — README 底部添加微信赞赏码。
 - **1.0.2** — 模型检查点目录改为 `ComfyUI/models/apple-sharp/`。
 - **1.0.1** — 跨设备兼容：工作流在 CUDA/MPS 之间迁移时自动回退到可用设备。
@@ -54,7 +55,7 @@ python -m pip install timm plyfile scipy huggingface-hub
 
 ## 许可
 
-本 ComfyUI 封装在适用范围内遵循仓库许可。SHARP 模型与参考代码版权归 Apple Inc.（2025）所有，参见 [ml-sharp/LICENSE](https://github.com/apple/ml-sharp/blob/main/LICENSE) 与 [LICENSE_MODEL](https://github.com/apple/ml-sharp/blob/main/LICENSE_MODEL)。
+本 ComfyUI 封装采用 [MIT 许可](LICENSE)。SHARP 模型与参考代码版权归 Apple Inc.（2025）所有，仍遵循其原许可，参见 [ml-sharp/LICENSE](https://github.com/apple/ml-sharp/blob/main/LICENSE) 与 [LICENSE_MODEL](https://github.com/apple/ml-sharp/blob/main/LICENSE_MODEL)。
 
 ## 赞赏
 
